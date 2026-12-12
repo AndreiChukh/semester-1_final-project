@@ -19,7 +19,8 @@
     "test": "node node_modules/vitest/vitest.mjs run",
     "check:starter": "npm run typecheck && npm run lint && npm run format:check && npm run build",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
-    "seed": "node server/seed.js"
+    "seed": "node server/seed.js",
+    "start": "node server/index.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
