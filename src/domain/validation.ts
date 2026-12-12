@@ -21,3 +21,7 @@ export function isValidEmail(value: unknown): value is string {
 
   return email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
+
+export function isValidComment(value: unknown): value is string | undefined {
+  return value === undefined || (typeof value === 'string' && value.length <= 200)
+}
