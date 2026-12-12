@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { calculateRemaining } from '../src/domain/availability.ts'
-import { readData } from './storage.js'
+import { canBookQuantity, parseBookingInput } from '../src/domain/validation.ts'
+import { readData, writeData } from './storage.js'
 
 const port = Number(process.env.PORT ?? 3000)
 
@@ -18,6 +20,70 @@ function sendError(response, status, code, message) {
   })
 }
 
+async function createBooking(request, response) {
+  const contentType = request.headers['content-type'] ?? ''
+
+  if (contentType.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    sendError(response, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Требуется Content-Type: application/json')
+    return
+  }
+
+  request.setEncoding('utf8')
+
+  let body = ''
+
+  for await (const chunk of request) {
+    body += chunk
+  }
+
+  let parsed
+
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    sendError(response, 400, 'INVALID_JSON', 'Некорректный JSON')
+    return
+  }
+
+  let input
+
+  try {
+    input = parseBookingInput(parsed)
+  } catch (error) {
+    sendError(response, 400, 'VALIDATION_ERROR', error.message)
+    return
+  }
+
+  const data = await readData()
+  const item = data.items.find((item) => item.id === input.itemId)
+
+  if (!item) {
+    sendError(response, 404, 'NOT_FOUND', 'Встреча не найдена')
+    return
+  }
+
+  const remaining = calculateRemaining(item, data.bookings)
+
+  if (!canBookQuantity(input.quantity, remaining)) {
+    sendError(response, 409, 'CAPACITY_EXCEEDED', 'Недостаточно свободных мест')
+    return
+  }
+
+  const booking = {
+    ...input,
+    id: randomUUID(),
+    status: 'active',
+    createdAt: new Date().toISOString(),
+  }
+
+  await writeData({
+    ...data,
+    bookings: [...data.bookings, booking],
+  })
+
+  sendJson(response, 201, booking)
+}
+
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost')
@@ -31,12 +97,18 @@ const server = createServer(async (request, response) => {
       return
     }
 
-    if (request.method !== 'GET') {
-      response.setHeader('Allow', 'GET')
+    const allowedMethods = path === '/api/bookings' ? ['GET', 'POST'] : ['GET']
+
+    if (!allowedMethods.includes(request.method)) {
+      response.setHeader('Allow', allowedMethods.join(', '))
       sendError(response, 405, 'METHOD_NOT_ALLOWED', 'Метод не поддерживается')
       return
     }
 
+    if (request.method === 'POST') {
+      await createBooking(request, response)
+      return
+    }
     let itemId
 
     if (itemMatch) {
@@ -80,7 +152,7 @@ const server = createServer(async (request, response) => {
     sendJson(response, 200, bookings)
   } catch (error) {
     console.error(error)
-    sendError(response, 500, 'STORAGE_ERROR', 'Не удалось прочитать данные')
+    sendError(response, 500, 'STORAGE_ERROR', 'Не удалось прочитать или сохранить данные')
   }
 })
 
