@@ -25,3 +25,5 @@ export interface Booking {
   status: BookingStatus
   createdAt: string
 }
+
+export type BookingInput = Pick<Booking, 'itemId' | 'name' | 'email' | 'quantity' | 'comment'>
