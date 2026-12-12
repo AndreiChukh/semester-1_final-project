@@ -5,3 +5,19 @@ export function isValidQuantity(value: unknown): value is number {
 export function canBookQuantity(quantity: unknown, remaining: number): boolean {
   return isValidQuantity(quantity) && quantity <= remaining
 }
+
+export function isValidName(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+
+  const name = value.trim()
+
+  return name.length >= 2 && name.length <= 60
+}
+
+export function isValidEmail(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+
+  const email = value.trim()
+
+  return email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
