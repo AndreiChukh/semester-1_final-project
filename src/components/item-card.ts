@@ -11,25 +11,8 @@ export class ItemCard extends HTMLElement {
 
   constructor() {
     super()
-    this.attachShadow({ mode: 'open' })
-  }
 
-  set item(value: ItemWithRemaining) {
-    this.currentItem = value
-    this.render()
-  }
-
-  connectedCallback() {
-    this.render()
-  }
-
-  private render() {
-    const root = this.shadowRoot
-    const item = this.currentItem
-
-    if (!root || !item) {
-      return
-    }
+    const root = this.attachShadow({ mode: 'open' })
 
     root.innerHTML = `
       <style>
@@ -40,12 +23,18 @@ export class ItemCard extends HTMLElement {
 
         article {
           box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
           height: 100%;
           padding: 24px;
-          border: 1px solid #ccc;
+          border: 3px solid #ccc;
           border-radius: 8px;
           background: #fff;
           overflow-wrap: anywhere;
+        }
+
+        :host([selected]) article {
+          border-color: var(--color-accent, #245c4b);
         }
 
         h3 {
@@ -56,6 +45,22 @@ export class ItemCard extends HTMLElement {
         p {
           margin: 8px 0;
         }
+
+        button {
+          margin-top: auto;
+          padding: 8px 16px;
+          border: 0;
+          border-radius: 4px;
+          background: var(--color-accent, #245c4b);
+          color: #fff;
+          font: inherit;
+          cursor: pointer;
+        }
+
+        button:focus-visible {
+          outline: 3px solid var(--color-accent, #245c4b);
+          outline-offset: 3px;
+        }
       </style>
 
       <article>
@@ -64,8 +69,64 @@ export class ItemCard extends HTMLElement {
         <p data-field="description"></p>
         <p data-field="feature"></p>
         <p data-field="remaining"></p>
+        <button type="button" aria-pressed="false" data-testid="select-item">
+          Выбрать встречу
+        </button>
       </article>
     `
+  }
+
+  get itemId(): string | null {
+    return this.currentItem?.id ?? null
+  }
+
+  set item(value: ItemWithRemaining) {
+    this.currentItem = value
+    this.render()
+  }
+
+  set selected(value: boolean) {
+    this.toggleAttribute('selected', value)
+
+    const button = this.shadowRoot?.querySelector('button')
+
+    if (button) {
+      button.setAttribute('aria-pressed', String(value))
+      button.textContent = value ? 'Выбрано' : 'Выбрать встречу'
+    }
+  }
+
+  private handleSelect = () => {
+    if (!this.currentItem) {
+      return
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('item-select', {
+        detail: { id: this.currentItem.id },
+        bubbles: true,
+        composed: true,
+      }),
+    )
+  }
+
+  connectedCallback() {
+    this.shadowRoot?.querySelector('button')?.addEventListener('click', this.handleSelect)
+
+    this.render()
+  }
+
+  disconnectedCallback() {
+    this.shadowRoot?.querySelector('button')?.removeEventListener('click', this.handleSelect)
+  }
+
+  private render() {
+    const root = this.shadowRoot
+    const item = this.currentItem
+
+    if (!root || !item) {
+      return
+    }
 
     const fields = {
       category: categoryNames[item.category],
@@ -82,6 +143,10 @@ export class ItemCard extends HTMLElement {
         element.textContent = text
       }
     }
+
+    const button = root.querySelector('button')
+
+    button?.setAttribute('aria-label', `Выбрать встречу «${item.title}»`)
   }
 }
 

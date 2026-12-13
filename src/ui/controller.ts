@@ -9,8 +9,17 @@ export function initCatalog() {
   const search = document.querySelector<HTMLInputElement>('#catalog-search')
   const category = document.querySelector<HTMLSelectElement>('#catalog-category')
   const resetButton = document.querySelector<HTMLButtonElement>('#catalog-reset')
+  const selectedMeeting = document.querySelector<HTMLElement>('#selected-meeting')
 
-  if (!catalog || !status || !retryButton || !search || !category || !resetButton) {
+  if (
+    !catalog ||
+    !status ||
+    !retryButton ||
+    !search ||
+    !category ||
+    !resetButton ||
+    !selectedMeeting
+  ) {
     throw new Error('Не найдены элементы каталога')
   }
 
@@ -20,14 +29,29 @@ export function initCatalog() {
   const searchElement = search
   const categoryElement = category
   const resetElement = resetButton
+  const selectedElement = selectedMeeting
 
   let items: ItemWithRemaining[] = []
+  let renderedCards: ItemCard[] = []
+  let selectedId: string | null = null
   let loading = false
 
   function setFiltersDisabled(disabled: boolean) {
     searchElement.disabled = disabled
     categoryElement.disabled = disabled
     resetElement.disabled = disabled
+  }
+
+  function updateSelection() {
+    const selectedItem = items.find((item) => item.id === selectedId)
+    selectedElement.hidden = selectedItem !== undefined && !renderedCards.some((card) => card.itemId === selectedId)
+
+    selectedElement.textContent = selectedItem
+      ? `Выбранная встреча: ${selectedItem.title}. Свободных мест: ${selectedItem.remaining}.` : ''
+
+    for (const card of renderedCards) {
+      card.selected = card.itemId === selectedId
+    }
   }
 
   function renderCatalog() {
@@ -40,14 +64,15 @@ export function initCatalog() {
         (selectedCategory === '' || item.category === selectedCategory),
     )
 
-    const cards = filteredItems.map((item) => {
+    renderedCards = filteredItems.map((item) => {
       const card = new ItemCard()
       card.item = item
       card.dataset.testid = 'item-card'
       return card
     })
 
-    catalogElement.replaceChildren(...cards)
+    catalogElement.replaceChildren(...renderedCards)
+    updateSelection()
 
     if (items.length === 0) {
       statusElement.textContent = 'Встреч пока нет.'
@@ -82,6 +107,32 @@ export function initCatalog() {
       catalogElement.setAttribute('aria-busy', 'false')
     }
   }
+
+  catalogElement.addEventListener('item-select', (event) => {
+    if (!(event instanceof CustomEvent)) {
+      return
+    }
+
+    const detail: unknown = event.detail
+
+    if (
+      typeof detail !== 'object' ||
+      detail === null ||
+      !('id' in detail) ||
+      typeof detail.id !== 'string'
+    ) {
+      return
+    }
+
+    const id = detail.id
+
+    if (!items.some((item) => item.id === id)) {
+      return
+    }
+
+    selectedId = selectedId === id ? null : id
+    updateSelection()
+  })
 
   searchElement.addEventListener('input', renderCatalog)
   categoryElement.addEventListener('change', renderCatalog)
