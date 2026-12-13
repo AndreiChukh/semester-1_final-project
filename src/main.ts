@@ -3,7 +3,7 @@ import { initCatalog } from './ui/controller'
 import { initBookingList } from './ui/bookings'
 import { initBookingForm } from './ui/booking-form'
 
-const bookingList = initBookingList()
+const bookingList = initBookingList(refreshData)
 const bookingForm = initBookingForm(refreshData)
 const catalog = initCatalog(bookingForm.setItem)
 
