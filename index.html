@@ -3,14 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <title>Слушаем вместе</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <main class="page">
+      <header class="page-header">
+        <h1>Слушаем вместе</h1>
+        <p>Встречи с прослушиванием и обсуждением музыки.</p>
+      </header>
+
+      <section aria-labelledby="catalog-heading">
+        <h2 id="catalog-heading">Музыкальные встречи</h2>
+
+        <p id="catalog-status" role="status" data-testid="catalog-status"></p>
+
+        <button
+          id="catalog-retry"
+          class="page-button"
+          type="button"
+          data-testid="catalog-retry"
+          hidden
+        >
+          Повторить загрузку
+        </button>
+
+        <div
+          id="catalog"
+          class="catalog"
+          aria-busy="true"
+          data-testid="catalog"
+        ></div>
+      </section>
     </main>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
