@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { calculateRemaining } from '../src/domain/availability.ts'
 import { canBookQuantity, parseBookingInput } from '../src/domain/validation.ts'
 import { readData, writeData } from './storage.js'
+import { serveStatic } from './static.js'
 
 const port = Number(process.env.PORT ?? 3000)
 
@@ -139,6 +140,12 @@ const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost')
     const path = url.pathname
+
+    if (path !== '/api' && !path.startsWith('/api/')) {
+      await serveStatic(request, response, path)
+      return
+    }
+
     const itemMatch = path.match(/^\/api\/items\/([^/]+)$/)
     const bookingMatch = path.match(/^\/api\/bookings\/([^/]+)$/)
 
@@ -234,5 +241,5 @@ const server = createServer(async (request, response) => {
 })
 
 server.listen(port, () => {
-  console.log(`Сервер запущен: http://localhost:${port}`)
+  console.log(`Сервер запущен: http://127.0.0.1:${port}`)
 })
