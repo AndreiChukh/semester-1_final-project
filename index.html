@@ -72,6 +72,133 @@
 
         <div id="catalog" class="catalog" aria-busy="true" data-testid="catalog"></div>
       </section>
+
+      <section class="bookings-section" aria-labelledby="booking-heading">
+        <h2 id="booking-heading">Бронирование</h2>
+        <p>Выберите встречу в каталоге и заполните форму.</p>
+
+        <p id="booking-selected" role="status" data-testid="booking-selected"></p>
+
+        <form
+          id="booking-form"
+          class="booking-record"
+          aria-busy="false"
+          data-testid="booking-form"
+          novalidate
+        >
+          <fieldset id="booking-fields" class="booking-fields">
+            <legend>Данные заявки</legend>
+
+            <label class="filter-field" for="booking-name">
+              Имя
+              <input
+                id="booking-name"
+                class="filter-control"
+                name="name"
+                type="text"
+                autocomplete="name"
+                aria-describedby="booking-name-error"
+                data-testid="booking-name"
+                required
+              />
+              <span id="booking-name-error" class="field-error" data-error-for="name"></span>
+            </label>
+
+            <label class="filter-field" for="booking-email">
+              Email
+              <input
+                id="booking-email"
+                class="filter-control"
+                name="email"
+                type="email"
+                autocomplete="email"
+                aria-describedby="booking-email-error"
+                data-testid="booking-email"
+                required
+              />
+              <span id="booking-email-error" class="field-error" data-error-for="email"></span>
+            </label>
+
+            <label class="filter-field" for="booking-quantity">
+              Количество мест — от 1 до 5
+              <input
+                id="booking-quantity"
+                class="filter-control"
+                name="quantity"
+                type="text"
+                inputmode="numeric"
+                value="1"
+                aria-describedby="booking-quantity-error"
+                data-testid="booking-quantity"
+                required
+              />
+              <span
+                id="booking-quantity-error"
+                class="field-error"
+                data-error-for="quantity"
+              ></span>
+            </label>
+
+            <label class="filter-field" for="booking-comment">
+              Комментарий — необязательно
+              <textarea
+                id="booking-comment"
+                class="filter-control"
+                name="comment"
+                rows="3"
+                aria-describedby="booking-comment-error"
+                data-testid="booking-comment"
+              ></textarea>
+              <span id="booking-comment-error" class="field-error" data-error-for="comment"></span>
+            </label>
+
+            <button
+              id="booking-submit"
+              class="page-button"
+              type="submit"
+              data-testid="booking-submit"
+              disabled
+            >
+              Забронировать
+            </button>
+          </fieldset>
+
+          <p id="booking-form-status" role="status" data-testid="booking-form-status"></p>
+
+          <button
+            id="booking-refresh"
+            class="page-button"
+            type="button"
+            data-testid="booking-refresh"
+            hidden
+          >
+            Обновить данные
+          </button>
+        </form>
+      </section>
+
+      <section class="bookings-section" aria-labelledby="bookings-heading">
+        <h2 id="bookings-heading">Заявки</h2>
+        <p>Все заявки общие. Новые показаны первыми.</p>
+
+        <button
+          id="bookings-refresh"
+          class="page-button"
+          type="button"
+          data-testid="bookings-refresh"
+        >
+          Обновить заявки
+        </button>
+
+        <p id="bookings-status" role="status" data-testid="bookings-status"></p>
+
+        <ol
+          id="bookings-list"
+          class="bookings-list"
+          aria-busy="true"
+          data-testid="bookings-list"
+        ></ol>
+      </section>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

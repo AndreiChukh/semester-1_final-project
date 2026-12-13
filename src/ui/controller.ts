@@ -3,7 +3,7 @@ import { ItemCard } from '../components/item-card'
 import type { ItemWithRemaining } from '../models/types'
 import { readFilters, writeFilters } from '../storage/filters'
 
-export function initCatalog() {
+export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) => void) {
   const catalog = document.querySelector<HTMLElement>('#catalog')
   const status = document.querySelector<HTMLElement>('#catalog-status')
   const retryButton = document.querySelector<HTMLButtonElement>('#catalog-retry')
@@ -68,11 +68,14 @@ export function initCatalog() {
       selectedItem !== undefined && !renderedCards.some((card) => card.itemId === selectedId)
 
     selectedElement.textContent = selectedItem
-      ? `Выбранная встреча: ${selectedItem.title}. Свободных мест: ${selectedItem.remaining}.` : ''
+      ? `Выбранная встреча: ${selectedItem.title}. Свободных мест: ${selectedItem.remaining}.`
+      : ''
 
     for (const card of renderedCards) {
       card.selected = card.itemId === selectedId
     }
+
+    onSelectionChange(selectedItem ?? null)
   }
 
   function renderCatalog() {
@@ -104,9 +107,9 @@ export function initCatalog() {
     }
   }
 
-  async function loadCatalog() {
+  async function loadCatalog(): Promise<boolean> {
     if (loading) {
-      return
+      return false
     }
 
     loading = true
@@ -117,12 +120,22 @@ export function initCatalog() {
 
     try {
       items = await getItems()
+
+      if (selectedId !== null && !items.some((item) => item.id === selectedId)) {
+        selectedId = null
+      }
+
       renderCatalog()
       setFiltersDisabled(false)
+      return true
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Не удалось загрузить встречи'
+
       statusElement.textContent =
-        error instanceof Error ? error.message : 'Не удалось загрузить встречи'
+        items.length > 0 ? `${message}. Показаны последние полученные данные.` : message
+
       retryElement.hidden = false
+      return false
     } finally {
       loading = false
       catalogElement.setAttribute('aria-busy', 'false')
@@ -177,4 +190,6 @@ export function initCatalog() {
   })
 
   void loadCatalog()
+
+  return { refresh: loadCatalog }
 }
