@@ -8,16 +8,33 @@ import {
   parseBookingInput,
 } from '../domain/validation'
 import type { BookingInput, ItemWithRemaining } from '../models/types'
+import { clearDraft, readDraft, saveDraft } from '../storage/draft'
 
-export function initBookingForm(refreshData: () => Promise<boolean>) {
+export function initBookingForm(
+  refreshData: () => Promise<boolean>,
+  selectMeeting: (id: string | null) => boolean,
+) {
   const form = document.querySelector<HTMLFormElement>('#booking-form')
   const fields = document.querySelector<HTMLFieldSetElement>('#booking-fields')
   const selected = document.querySelector<HTMLElement>('#booking-selected')
   const status = document.querySelector<HTMLElement>('#booking-form-status')
   const submit = document.querySelector<HTMLButtonElement>('#booking-submit')
   const refresh = document.querySelector<HTMLButtonElement>('#booking-refresh')
+  const save = document.querySelector<HTMLButtonElement>('#draft-save')
+  const clear = document.querySelector<HTMLButtonElement>('#booking-clear')
+  const draftStatus = document.querySelector<HTMLElement>('#draft-status')
 
-  if (!form || !fields || !selected || !status || !submit || !refresh) {
+  if (
+    !form ||
+    !fields ||
+    !selected ||
+    !status ||
+    !submit ||
+    !refresh ||
+    !save ||
+    !clear ||
+    !draftStatus
+  ) {
     throw new Error('Не найдены элементы формы бронирования')
   }
 
@@ -27,16 +44,41 @@ export function initBookingForm(refreshData: () => Promise<boolean>) {
   const statusElement = status
   const submitElement = submit
   const refreshElement = refresh
+  const saveElement = save
+  const clearElement = clear
+  const draftStatusElement = draftStatus
 
   let selectedItem: ItemWithRemaining | null = null
   let submitting = false
   let needsReview = false
   let refreshing = false
 
+  const savedDraft = readDraft()
+  let pendingDraft = savedDraft.draft
+
+  draftStatusElement.textContent = savedDraft.error ?? ''
+
+  function setFieldValue(field: string, value: string) {
+    const input = formElement.elements.namedItem(field)
+
+    if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
+      input.value = value
+    }
+  }
+
+  if (pendingDraft) {
+    setFieldValue('name', pendingDraft.name)
+    setFieldValue('email', pendingDraft.email)
+    setFieldValue('quantity', pendingDraft.quantity)
+    setFieldValue('comment', pendingDraft.comment)
+  }
+
   function updateSubmitButton() {
     submitElement.disabled = submitting || refreshing || needsReview || selectedItem === null
 
     submitElement.textContent = submitting ? 'Отправляем…' : 'Забронировать'
+    saveElement.disabled = submitting || refreshing
+    clearElement.disabled = submitting || refreshing
   }
 
   function setItem(item: ItemWithRemaining | null) {
@@ -47,6 +89,21 @@ export function initBookingForm(refreshData: () => Promise<boolean>) {
       : ''
 
     updateSubmitButton()
+  }
+
+  function restoreDraftSelection() {
+    if (!pendingDraft) {
+      return
+    }
+
+    const draft = pendingDraft
+    pendingDraft = null
+
+    const restored = selectMeeting(draft.itemId)
+
+    draftStatusElement.textContent = restored
+      ? 'Черновик восстановлен. Актуальный остаток проверяется при бронировании.'
+      : 'Встреча из черновика больше недоступна. Остальные поля восстановлены. Выберите другую встречу.'
   }
 
   function setFieldError(field: string, message: string) {
@@ -127,6 +184,47 @@ export function initBookingForm(refreshData: () => Promise<boolean>) {
     return parseBookingInput(raw)
   }
 
+  function readText(data: FormData, field: string): string {
+    const value = data.get(field)
+    return typeof value === 'string' ? value : ''
+  }
+
+  saveElement.addEventListener('click', () => {
+    if (submitting || refreshing) {
+      return
+    }
+
+    const data = new FormData(formElement)
+
+    const error = saveDraft({
+      itemId: selectedItem?.id ?? pendingDraft?.itemId ?? null,
+      name: readText(data, 'name'),
+      email: readText(data, 'email'),
+      quantity: readText(data, 'quantity'),
+      comment: readText(data, 'comment'),
+    })
+
+    draftStatusElement.textContent = error ?? 'Черновик сохранён.'
+  })
+
+  clearElement.addEventListener('click', () => {
+    if (submitting || refreshing) {
+      return
+    }
+
+    pendingDraft = null
+    formElement.reset()
+    clearErrors()
+    selectMeeting(null)
+
+    const error = clearDraft()
+
+    draftStatusElement.textContent = error ?? 'Форма и черновик очищены.'
+    statusElement.textContent = needsReview
+      ? 'Перед новой отправкой обновите данные и проверьте список заявок.'
+      : ''
+  })
+
   async function refreshAll(): Promise<boolean> {
     try {
       return await refreshData()
@@ -184,8 +282,10 @@ export function initBookingForm(refreshData: () => Promise<boolean>) {
         return
       }
 
+      pendingDraft = null
       formElement.reset()
       clearErrors()
+      draftStatusElement.textContent = clearDraft() ?? ''
 
       const refreshed = await refreshAll()
 
@@ -239,5 +339,5 @@ export function initBookingForm(refreshData: () => Promise<boolean>) {
 
   updateSubmitButton()
 
-  return { setItem }
+  return { setItem, restoreDraftSelection }
 }

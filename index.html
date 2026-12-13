@@ -76,6 +76,7 @@
       <section class="bookings-section" aria-labelledby="booking-heading">
         <h2 id="booking-heading">Бронирование</h2>
         <p>Выберите встречу в каталоге и заполните форму.</p>
+        <p>Сохранение черновика не резервирует места.</p>
 
         <p id="booking-selected" role="status" data-testid="booking-selected"></p>
 
@@ -161,7 +162,22 @@
             >
               Забронировать
             </button>
+
+            <button id="draft-save" class="page-button" type="button" data-testid="draft-save">
+              Сохранить черновик
+            </button>
+
+            <button
+              id="booking-clear"
+              class="page-button"
+              type="button"
+              data-testid="booking-clear"
+            >
+              Очистить форму
+            </button>
           </fieldset>
+
+          <p id="draft-status" role="status" data-testid="draft-status"></p>
 
           <p id="booking-form-status" role="status" data-testid="booking-form-status"></p>
 

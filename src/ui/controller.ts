@@ -3,7 +3,10 @@ import { ItemCard } from '../components/item-card'
 import type { ItemWithRemaining } from '../models/types'
 import { readFilters, writeFilters } from '../storage/filters'
 
-export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) => void) {
+export function initCatalog(
+  onSelectionChange: (item: ItemWithRemaining | null) => void,
+  onCatalogLoaded: () => void,
+) {
   const catalog = document.querySelector<HTMLElement>('#catalog')
   const status = document.querySelector<HTMLElement>('#catalog-status')
   const retryButton = document.querySelector<HTMLButtonElement>('#catalog-retry')
@@ -78,6 +81,15 @@ export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) 
     onSelectionChange(selectedItem ?? null)
   }
 
+  function selectItem(id: string | null): boolean {
+    const exists = id === null || items.some((item) => item.id === id)
+
+    selectedId = exists ? id : null
+    updateSelection()
+
+    return exists
+  }
+
   function renderCatalog() {
     const query = searchElement.value.trim().toLowerCase()
     const selectedCategory = categoryElement.value
@@ -126,6 +138,7 @@ export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) 
       }
 
       renderCatalog()
+      onCatalogLoaded()
       setFiltersDisabled(false)
       return true
     } catch (error) {
@@ -164,8 +177,7 @@ export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) 
       return
     }
 
-    selectedId = selectedId === id ? null : id
-    updateSelection()
+    selectItem(selectedId === id ? null : id)
   })
 
   searchElement.addEventListener('input', () => {
@@ -191,5 +203,5 @@ export function initCatalog(onSelectionChange: (item: ItemWithRemaining | null) 
 
   void loadCatalog()
 
-  return { refresh: loadCatalog }
+  return { refresh: loadCatalog, selectItem }
 }
