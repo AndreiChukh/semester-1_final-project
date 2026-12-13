@@ -24,7 +24,8 @@ function isItem(value: unknown): value is ItemWithRemaining {
   return (
     typeof value.id === 'string' &&
     typeof value.title === 'string' &&
-    ['jazz', 'electronic', 'classical'].includes(String(value.category)) &&
+    typeof value.category === 'string' &&
+    ['jazz', 'electronic', 'classical'].includes(value.category) &&
     typeof value.description === 'string' &&
     typeof value.feature === 'string' &&
     typeof value.capacity === 'number' &&

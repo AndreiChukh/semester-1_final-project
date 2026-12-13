@@ -75,4 +75,25 @@ describe('клиент API', () => {
 
     await expect(getItems()).rejects.toBeInstanceOf(ApiError)
   })
+
+  it('отклоняет массив вместо строки категории', async () => {
+    const items = [
+      {
+        id: 'item-a',
+        title: 'Знакомство со свингом',
+        category: ['jazz'],
+        description: 'Слушаем джаз и обсуждаем особенности ритма.',
+        feature: 'Ритм и свинг',
+        capacity: 5,
+        remaining: 3,
+      },
+    ]
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(items), { status: 200 })),
+    )
+
+    await expect(getItems()).rejects.toThrow('Сервер вернул некорректный каталог')
+  })
 })

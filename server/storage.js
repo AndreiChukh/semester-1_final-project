@@ -5,6 +5,17 @@ import { readSeedCatalog } from './catalog.js'
 const dataDirectory = resolve(process.env.DATA_DIR ?? '.runtime')
 const dataFile = join(dataDirectory, 'data.json')
 
+let initialization = null
+
+async function initializeData() {
+  const data = {
+    items: await readSeedCatalog(),
+    bookings: [],
+  }
+
+  await writeData(data)
+}
+
 export async function readData() {
   let content
 
@@ -15,18 +26,14 @@ export async function readData() {
       throw error
     }
 
-    const data = {
-      items: await readSeedCatalog(),
-      bookings: [],
+    if (initialization === null) {
+      initialization = initializeData().finally(() => {
+        initialization = null
+      })
     }
 
-    await mkdir(dataDirectory, { recursive: true })
-    await writeFile(dataFile, JSON.stringify(data, null, 2), {
-      encoding: 'utf8',
-      flag: 'wx',
-    })
-
-    return data
+    await initialization
+    content = await readFile(dataFile, 'utf8')
   }
 
   const data = JSON.parse(content)
