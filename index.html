@@ -15,6 +15,45 @@
       <section aria-labelledby="catalog-heading">
         <h2 id="catalog-heading">Музыкальные встречи</h2>
 
+        <div class="catalog-filters">
+          <label class="filter-field" for="catalog-search">
+            Поиск по названию
+            <input
+              id="catalog-search"
+              class="filter-control"
+              type="search"
+              placeholder="Например, свинг"
+              data-testid="catalog-search"
+              disabled
+            />
+          </label>
+
+          <label class="filter-field" for="catalog-category">
+            Категория
+            <select
+              id="catalog-category"
+              class="filter-control"
+              data-testid="catalog-category"
+              disabled
+            >
+              <option value="">Все категории</option>
+              <option value="jazz">Джаз</option>
+              <option value="electronic">Электронная музыка</option>
+              <option value="classical">Классическая музыка</option>
+            </select>
+          </label>
+
+          <button
+            id="catalog-reset"
+            class="page-button"
+            type="button"
+            data-testid="catalog-reset"
+            disabled
+          >
+            Сбросить фильтры
+          </button>
+        </div>
+
         <p id="catalog-status" role="status" data-testid="catalog-status"></p>
 
         <button
@@ -27,12 +66,7 @@
           Повторить загрузку
         </button>
 
-        <div
-          id="catalog"
-          class="catalog"
-          aria-busy="true"
-          data-testid="catalog"
-        ></div>
+        <div id="catalog" class="catalog" aria-busy="true" data-testid="catalog"></div>
       </section>
     </main>
 
