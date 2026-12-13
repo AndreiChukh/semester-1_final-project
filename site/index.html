@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Слушаем вместе — страница проекта</title>
+    <style>
+      body {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px;
+        background: #f7f5f0;
+        color: #222;
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+      }
+
+      section {
+        margin-top: 32px;
+      }
+
+      a {
+        color: #245c4b;
+        overflow-wrap: anywhere;
+      }
+
+      a:focus-visible {
+        outline: 3px solid #245c4b;
+        outline-offset: 3px;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+      }
+
+      figure {
+        margin: 24px 0;
+      }
+
+      pre {
+        overflow-x: auto;
+        padding: 16px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Слушаем вместе</h1>
+      <p>
+        Учебный сервис бронирования мест на встречах с прослушиванием и обсуждением музыки. Все
+        встречи и данные вымышленные.
+      </p>
+      <p>
+        Здесь размещена страница проекта. Приложение с Node.js-сервером запускается локально по
+        инструкции ниже.
+      </p>
+      <a href="https://github.com/AndreiChukh/semester-1_final-project/tree/master">
+        Репозиторий проекта
+      </a>
+    </header>
+
+    <main>
+      <section>
+        <h2>Возможности</h2>
+        <ul>
+          <li>Поиск встреч по названию и категории.</li>
+          <li>Выбор встречи и бронирование от 1 до 5 мест одной заявкой.</li>
+          <li>Сохранение и восстановление черновика формы.</li>
+          <li>Просмотр общих заявок и отмена бронирования.</li>
+          <li>Сохранение каталога и заявок в JSON-файле на сервере.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Скриншоты</h2>
+
+        <figure>
+          <img
+            src="./screenshots/catalog.png"
+            width="1200"
+            height="1200"
+            alt="Каталог музыкальных встреч с поиском и выбором категории"
+          />
+          <figcaption>Каталог встреч.</figcaption>
+        </figure>
+
+        <figure>
+          <img
+            src="./screenshots/booking.png"
+            width="1200"
+            height="1200"
+            alt="Форма бронирования и список сохранённых заявок"
+          />
+          <figcaption>Бронирование и заявки.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Локальный запуск</h2>
+        <p>Нужны Node.js 22.22.2 и npm 10 или новее.</p>
+
+        <pre><code>git clone --branch master https://github.com/AndreiChukh/semester-1_final-project.git
+cd semester-1_final-project
+npm ci
+npm run build
+npm start</code></pre>
+
+        <p>
+          После запуска откройте
+          <a href="http://127.0.0.1:3000/">http://127.0.0.1:3000/</a>.
+        </p>
+
+        <p>
+          При первом обращении к API рабочий файл создаётся автоматически. Заявки сохраняются в
+          .runtime/data.json и переживают перезапуск сервера.
+        </p>
+
+        <p>
+          Для сброса учебных данных остановите сервер и выполните
+          <code>npm run seed</code>. Существующие заявки будут удалены.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
