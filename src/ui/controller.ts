@@ -1,6 +1,7 @@
 import { getItems } from '../api/client'
 import { ItemCard } from '../components/item-card'
 import type { ItemWithRemaining } from '../models/types'
+import { readFilters, writeFilters } from '../storage/filters'
 
 export function initCatalog() {
   const catalog = document.querySelector<HTMLElement>('#catalog')
@@ -10,6 +11,7 @@ export function initCatalog() {
   const category = document.querySelector<HTMLSelectElement>('#catalog-category')
   const resetButton = document.querySelector<HTMLButtonElement>('#catalog-reset')
   const selectedMeeting = document.querySelector<HTMLElement>('#selected-meeting')
+  const storageStatus = document.querySelector<HTMLElement>('#filters-storage-status')
 
   if (
     !catalog ||
@@ -18,7 +20,8 @@ export function initCatalog() {
     !search ||
     !category ||
     !resetButton ||
-    !selectedMeeting
+    !selectedMeeting ||
+    !storageStatus
   ) {
     throw new Error('Не найдены элементы каталога')
   }
@@ -30,11 +33,27 @@ export function initCatalog() {
   const categoryElement = category
   const resetElement = resetButton
   const selectedElement = selectedMeeting
+  const storageStatusElement = storageStatus
 
   let items: ItemWithRemaining[] = []
   let renderedCards: ItemCard[] = []
   let selectedId: string | null = null
   let loading = false
+
+  const savedFilters = readFilters()
+
+  searchElement.value = savedFilters.filters.search
+  categoryElement.value = savedFilters.filters.category
+  storageStatusElement.textContent = savedFilters.error ?? ''
+
+  function saveFilters() {
+    const error = writeFilters({
+      search: searchElement.value,
+      category: categoryElement.value,
+    })
+
+    storageStatusElement.textContent = error ?? ''
+  }
 
   function setFiltersDisabled(disabled: boolean) {
     searchElement.disabled = disabled
@@ -44,7 +63,9 @@ export function initCatalog() {
 
   function updateSelection() {
     const selectedItem = items.find((item) => item.id === selectedId)
-    selectedElement.hidden = selectedItem !== undefined && !renderedCards.some((card) => card.itemId === selectedId)
+
+    selectedElement.hidden =
+      selectedItem !== undefined && !renderedCards.some((card) => card.itemId === selectedId)
 
     selectedElement.textContent = selectedItem
       ? `Выбранная встреча: ${selectedItem.title}. Свободных мест: ${selectedItem.remaining}.` : ''
@@ -134,12 +155,20 @@ export function initCatalog() {
     updateSelection()
   })
 
-  searchElement.addEventListener('input', renderCatalog)
-  categoryElement.addEventListener('change', renderCatalog)
+  searchElement.addEventListener('input', () => {
+    saveFilters()
+    renderCatalog()
+  })
+
+  categoryElement.addEventListener('change', () => {
+    saveFilters()
+    renderCatalog()
+  })
 
   resetElement.addEventListener('click', () => {
     searchElement.value = ''
     categoryElement.value = ''
+    saveFilters()
     renderCatalog()
   })
 
