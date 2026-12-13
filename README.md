@@ -42,3 +42,7 @@ npm run dev
 - **Проверки:** commit и среда, условия, фактические результаты S/U с логами или скриншотами, два дефекта либо исследованных риска (R11). Отмечайте непроверенное.
 
 Основа использует практику 2/1 курса и официальные настройки [typescript-eslint](https://typescript-eslint.io/getting-started/), [Stylelint](https://stylelint.io/user-guide/get-started/) и [Vitest](https://vitest.dev/config/passwithnotests).
+
+## Источники изображений
+
+- Иконка музыкальной ноты: [Music note.svg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Music_note.svg), CC0 / Public Domain. Используется в `src/assets/music.svg`.

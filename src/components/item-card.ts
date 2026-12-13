@@ -26,7 +26,7 @@ export class ItemCard extends HTMLElement {
           display: flex;
           flex-direction: column;
           height: 100%;
-          padding: 24px;
+          padding: var(--space-3, 24px);
           border: 3px solid #ccc;
           border-radius: 8px;
           background: #fff;
@@ -38,17 +38,17 @@ export class ItemCard extends HTMLElement {
         }
 
         h3 {
-          margin: 8px 0 16px;
+          margin: var(--space-1, 8px) 0 var(--space-2, 16px);
           font-size: 20px;
         }
 
         p {
-          margin: 8px 0;
+          margin: var(--space-1, 8px) 0;
         }
 
         button {
           margin-top: auto;
-          padding: 8px 16px;
+          padding: var(--space-1, 8px) var(--space-2, 16px);
           border: 0;
           border-radius: 4px;
           background: var(--color-accent, #245c4b);
