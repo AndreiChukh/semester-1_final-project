@@ -20,7 +20,7 @@ function sendError(response, status, code, message) {
   })
 }
 
-async function createBooking(request, response) {
+async function readJsonBody(request, response) {
   const contentType = request.headers['content-type'] ?? ''
 
   if (contentType.split(';')[0].trim().toLowerCase() !== 'application/json') {
@@ -36,12 +36,17 @@ async function createBooking(request, response) {
     body += chunk
   }
 
-  let parsed
-
   try {
-    parsed = JSON.parse(body)
+    return JSON.parse(body)
   } catch {
     sendError(response, 400, 'INVALID_JSON', 'Некорректный JSON')
+  }
+}
+
+async function createBooking(request, response) {
+  const parsed = await readJsonBody(request, response)
+
+  if (parsed === undefined) {
     return
   }
 
@@ -84,20 +89,77 @@ async function createBooking(request, response) {
   sendJson(response, 201, booking)
 }
 
+async function cancelBooking(request, response, bookingId) {
+  const input = await readJsonBody(request, response)
+
+  if (input === undefined) {
+    return
+  }
+
+  if (
+    typeof input !== 'object' ||
+    input === null ||
+    Array.isArray(input) ||
+    Object.keys(input).length !== 1 ||
+    input.status !== 'cancelled'
+  ) {
+    sendError(response, 400, 'VALIDATION_ERROR', 'Допускается только status: cancelled')
+    return
+  }
+
+  const data = await readData()
+  const booking = data.bookings.find((booking) => booking.id === bookingId)
+
+  if (!booking) {
+    sendError(response, 404, 'NOT_FOUND', 'Заявка не найдена')
+    return
+  }
+
+  if (booking.status === 'cancelled') {
+    sendJson(response, 200, booking)
+    return
+  }
+
+  const cancelledBooking = {
+    ...booking,
+    status: 'cancelled',
+  }
+
+  await writeData({
+    ...data,
+    bookings: data.bookings.map((booking) =>
+      booking.id === bookingId ? cancelledBooking : booking,
+    ),
+  })
+
+  sendJson(response, 200, cancelledBooking)
+}
+
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost')
     const path = url.pathname
     const itemMatch = path.match(/^\/api\/items\/([^/]+)$/)
+    const bookingMatch = path.match(/^\/api\/bookings\/([^/]+)$/)
 
-    const knownRoute = path === '/api/items' || path === '/api/bookings' || itemMatch !== null
+    const knownRoute =
+      path === '/api/items' ||
+      path === '/api/bookings' ||
+      itemMatch !== null ||
+      bookingMatch !== null
 
     if (!knownRoute) {
       sendError(response, 404, 'NOT_FOUND', 'Маршрут не найден')
       return
     }
 
-    const allowedMethods = path === '/api/bookings' ? ['GET', 'POST'] : ['GET']
+    let allowedMethods = ['GET']
+
+    if (path === '/api/bookings') {
+      allowedMethods = ['GET', 'POST']
+    } else if (bookingMatch) {
+      allowedMethods = ['PATCH']
+    }
 
     if (!allowedMethods.includes(request.method)) {
       response.setHeader('Allow', allowedMethods.join(', '))
@@ -109,6 +171,21 @@ const server = createServer(async (request, response) => {
       await createBooking(request, response)
       return
     }
+
+    if (request.method === 'PATCH') {
+      let bookingId
+
+      try {
+        bookingId = decodeURIComponent(bookingMatch[1])
+      } catch {
+        sendError(response, 404, 'NOT_FOUND', 'Заявка не найдена')
+        return
+      }
+
+      await cancelBooking(request, response, bookingId)
+      return
+    }
+
     let itemId
 
     if (itemMatch) {
