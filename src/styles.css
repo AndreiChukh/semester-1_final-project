@@ -192,6 +192,19 @@ textarea.filter-control {
   }
 }
 
+@media (width <= 480px) {
+  .booking-fields {
+    row-gap: 12px;
+    reading-flow: grid-rows;
+  }
+
+  #booking-submit,
+  #booking-clear,
+  #draft-save {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-button {
     transition: none;

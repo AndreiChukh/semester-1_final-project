@@ -11,7 +11,7 @@ interface DraftReadResult {
   error: string | null
 }
 
-const storageKey = 'music-lounge:draft'
+const storageKey = 'music-lounge:draft:defense'
 
 export function readDraft(): DraftReadResult {
   try {
