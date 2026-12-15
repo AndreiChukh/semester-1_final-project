@@ -23,6 +23,8 @@ export function initBookingForm(
   const save = document.querySelector<HTMLButtonElement>('#draft-save')
   const clear = document.querySelector<HTMLButtonElement>('#booking-clear')
   const draftStatus = document.querySelector<HTMLElement>('#draft-status')
+  const comment = document.querySelector<HTMLTextAreaElement>('#booking-comment')
+  const commentCount = document.querySelector<HTMLElement>('#booking-comment-count')
 
   if (
     !form ||
@@ -33,7 +35,9 @@ export function initBookingForm(
     !refresh ||
     !save ||
     !clear ||
-    !draftStatus
+    !draftStatus ||
+    !comment ||
+    !commentCount
   ) {
     throw new Error('Не найдены элементы формы бронирования')
   }
@@ -72,6 +76,12 @@ export function initBookingForm(
     setFieldValue('quantity', pendingDraft.quantity)
     setFieldValue('comment', pendingDraft.comment)
   }
+
+  const updateCommentCount = () => {
+    commentCount.textContent = String(comment.value.length)
+  }
+  comment.addEventListener('input', updateCommentCount)
+  updateCommentCount()
 
   function updateSubmitButton() {
     submitElement.disabled = submitting || refreshing || needsReview || selectedItem === null
@@ -214,6 +224,7 @@ export function initBookingForm(
 
     pendingDraft = null
     formElement.reset()
+    updateCommentCount()
     clearErrors()
     selectMeeting(null)
 
@@ -284,6 +295,7 @@ export function initBookingForm(
 
       pendingDraft = null
       formElement.reset()
+      updateCommentCount()
       clearErrors()
       draftStatusElement.textContent = clearDraft() ?? ''
 
