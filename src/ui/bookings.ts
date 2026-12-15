@@ -1,5 +1,10 @@
 import { cancelBooking, getBookings, getItems } from '../api/client'
 import type { Booking } from '../models/types'
+import type { BookingStatus } from '../models/types'
+
+function getStatusLabel(status: BookingStatus): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
 
 function createBookingElement(booking: Booking, titles: Map<string, string>): HTMLLIElement {
   const element = document.createElement('li')
@@ -18,7 +23,7 @@ function createBookingElement(booking: Booking, titles: Map<string, string>): HT
 
   const status = document.createElement('p')
   status.dataset.testid = 'booking-status'
-  status.textContent = booking.status === 'active' ? 'Статус: активна' : 'Статус: отменена'
+  status.textContent = `Статус: ${getStatusLabel(booking.status)}`
 
   const createdAt = document.createElement('time')
   createdAt.dateTime = booking.createdAt
