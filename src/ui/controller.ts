@@ -96,7 +96,8 @@ export function initCatalog(
 
     const filteredItems = items.filter(
       (item) =>
-        item.title.toLowerCase().includes(query) &&
+        (item.title.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query)) &&
         (selectedCategory === '' || item.category === selectedCategory),
     )
 
